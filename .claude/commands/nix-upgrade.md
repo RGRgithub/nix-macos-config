@@ -40,7 +40,7 @@ git checkout -b chore/flake-update-$(date +%Y-%m-%d)
 
 If that branch already exists (a second run the same day), append `-2`, `-3`, etc.
 
-## Step 2 — nix:update
+## Step 2 — nix:upgrade
 
 ```sh
 nix flake update

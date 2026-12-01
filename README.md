@@ -98,7 +98,7 @@ hm:switch
 ├── scripts/
 │   ├── install.sh                         # Setup / re-apply everything
 │   └── uninstall.sh                       # Complete removal
-├── .claude/commands/                      # Claude Code commands (/update-env, /nix-upgrade, /list-packages)
+├── .claude/commands/                      # Claude Code commands (/nix-update, /nix-upgrade, /list-packages)
 ├── AGENTS.md                              # Guidance for AI coding agents
 └── README.md
 ```
@@ -203,7 +203,7 @@ Apply with: `dr:switch`
   - `hm:switch` — Apply home-manager changes
   - `dr:switch` — Apply nix-darwin changes
   - `nix:install` — Re-run the install script (applies both layers)
-  - `nix:update` — Update all flake inputs to their latest versions
+  - `nix:upgrade` — Update all flake inputs to their latest versions
   - `nix:uninstall` — Run the uninstall script
   - `env:reload` — Reload `~/.env` into the current shell
 
@@ -227,10 +227,12 @@ dr:switch
 nix:install
 ```
 
+In Claude Code, `/nix-update` checks out `main`, pulls the latest, and applies it with `nix:install`.
+
 **Update all flake inputs** to their latest versions:
 
 ```bash
-nix:update
+nix:upgrade
 ```
 
 In Claude Code, `/nix-upgrade` runs the full cycle: update, build, switch, fix breakage, open a PR.

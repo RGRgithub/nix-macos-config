@@ -1,5 +1,5 @@
 ---
-name: update-env
+name: nix-update
 description: Bring this Mac up to date with the team config — check out main, pull the latest, and apply it with the install script
 allowed-tools: [Read, Bash]
 ---
@@ -8,7 +8,7 @@ Update this Mac's environment to the latest shared config: switch to `main` → 
 No arguments needed.
 
 This applies the **already-reviewed** `flake.lock` from `main`. It does not bump flake inputs —
-that's `/nix-upgrade`, which goes through a PR. Never run `nix flake update` / `nix:update` here:
+that's `/nix-upgrade`, which goes through a PR. Never run `nix flake update` / `nix:upgrade` here:
 it would leave an unreviewed `flake.lock` modified on the user's local `main`.
 
 ## Step 0 — Preflight
