@@ -98,7 +98,7 @@ hm:switch
 ├── scripts/
 │   ├── install.sh                         # Setup / re-apply everything
 │   └── uninstall.sh                       # Complete removal
-├── .claude/commands/                      # Claude Code commands (/nix-upgrade, /list-packages)
+├── .claude/commands/                      # Claude Code commands (/update-env, /nix-upgrade, /list-packages)
 ├── AGENTS.md                              # Guidance for AI coding agents
 └── README.md
 ```
