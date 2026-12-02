@@ -98,7 +98,9 @@ hm:switch
 ├── scripts/
 │   ├── install.sh                         # Setup / re-apply everything
 │   └── uninstall.sh                       # Complete removal
-├── .claude/commands/                      # Claude Code commands (/nix-upgrade, /list-packages)
+├── docs/                                  # Architecture decision logs (e.g. Nix store cleanup)
+├── .mcp.json                              # MCP servers for Claude Code (mcp-nixos, Homebrew)
+├── .claude/commands/                      # Claude Code commands (/nix-update, /nix-upgrade, /list-packages)
 ├── AGENTS.md                              # Guidance for AI coding agents
 └── README.md
 ```
@@ -179,6 +181,8 @@ Apply with: `dr:switch`
 
 **GUI applications:** Maccy (clipboard manager), Shottr (screenshots), Slack
 
+**Thaw:** its built-in updater is set to the alpha channel and updates itself, since only the 3.x alphas work on macOS 27 and Homebrew ships 2.x
+
 **VSCode:**
 
 - Extensions: Claude Code, ESLint, Prettier, Nix IDE, direnv, Python, YAML, Terraform, OXC,
@@ -191,7 +195,7 @@ Apply with: `dr:switch`
 
 **Git:**
 
-- Name, email and default branch `main`, applied once `variables/git-info.nix` has your name and email
+- Name, email, default branch `main` and editor `code --wait`, applied once `variables/git-info.nix` has your name and email
 
 **Shell:**
 
@@ -203,7 +207,7 @@ Apply with: `dr:switch`
   - `hm:switch` — Apply home-manager changes
   - `dr:switch` — Apply nix-darwin changes
   - `nix:install` — Re-run the install script (applies both layers)
-  - `nix:update` — Update all flake inputs to their latest versions
+  - `nix:upgrade` — Update all flake inputs to their latest versions
   - `nix:uninstall` — Run the uninstall script
   - `env:reload` — Reload `~/.env` into the current shell
 
@@ -227,10 +231,12 @@ dr:switch
 nix:install
 ```
 
+In Claude Code, `/nix-update` checks out `main`, pulls the latest, and applies it with `nix:install`.
+
 **Update all flake inputs** to their latest versions:
 
 ```bash
-nix:update
+nix:upgrade
 ```
 
 In Claude Code, `/nix-upgrade` runs the full cycle: update, build, switch, fix breakage, open a PR.

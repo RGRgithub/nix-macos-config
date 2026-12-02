@@ -207,7 +207,7 @@
       "env:reload" = ''bass 'set -a; source "$HOME/.env"' '';
       "nix:install" = "${hostInfo.flakedir}/scripts/install.sh";
       "nix:uninstall" = "${hostInfo.flakedir}/scripts/uninstall.sh";
-      "nix:update" = "nix flake update --flake path:${hostInfo.flakedir}";
+      "nix:upgrade" = "nix flake update --flake path:${hostInfo.flakedir}";
     };
 
     interactiveShellInit = "set -g fish_greeting \"\"";
