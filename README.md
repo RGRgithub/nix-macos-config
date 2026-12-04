@@ -97,6 +97,7 @@ hm:switch
 │   └── direnv-whitelist.nix               # Repos whose .envrc direnv auto-allows
 ├── scripts/
 │   ├── install.sh                         # Setup / re-apply everything
+│   ├── update.sh                          # Pull latest main and apply it (nix:update)
 │   └── uninstall.sh                       # Complete removal
 ├── docs/                                  # Architecture decision logs (e.g. Nix store cleanup)
 ├── .mcp.json                              # MCP servers for Claude Code (mcp-nixos, Homebrew)
@@ -207,6 +208,7 @@ Apply with: `dr:switch`
   - `hm:switch` — Apply home-manager changes
   - `dr:switch` — Apply nix-darwin changes
   - `nix:install` — Re-run the install script (applies both layers)
+  - `nix:update` — Pull the latest `main` and apply it (`scripts/update.sh`)
   - `nix:upgrade` — Update all flake inputs to their latest versions
   - `nix:uninstall` — Run the uninstall script
   - `env:reload` — Reload `~/.env` into the current shell
@@ -231,7 +233,13 @@ dr:switch
 nix:install
 ```
 
-In Claude Code, `/nix-update` checks out `main`, pulls the latest, and applies it with `nix:install`.
+**Get the team's latest config** (checks out `main`, fast-forward pulls, shows the new commits, then runs `nix:install`):
+
+```bash
+nix:update
+```
+
+It stops if you have uncommitted changes or local commits on `main`. In Claude Code, `/nix-update` runs the same script and helps diagnose a failed install.
 
 **Update all flake inputs** to their latest versions:
 

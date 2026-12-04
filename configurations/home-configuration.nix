@@ -207,6 +207,7 @@
       "env:reload" = ''bass 'set -a; source "$HOME/.env"' '';
       "nix:install" = "${hostInfo.flakedir}/scripts/install.sh";
       "nix:uninstall" = "${hostInfo.flakedir}/scripts/uninstall.sh";
+      "nix:update" = "${hostInfo.flakedir}/scripts/update.sh";
       "nix:upgrade" = "nix flake update --flake path:${hostInfo.flakedir}";
     };
 
