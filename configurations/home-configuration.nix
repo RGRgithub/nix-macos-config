@@ -6,6 +6,7 @@
   hostInfo,
   gitInfo,
   direnvWhitelist,
+  flakeInputPaths,
   nix-vscode-extensions,
   ...
 }:
@@ -48,6 +49,15 @@
   # alone, so the docker CLI still writes its own ~/.docker/config.json.
   home.file.".docker/cli-plugins/docker-compose".source =
     config.lib.file.mkOutOfStoreSymlink "/opt/homebrew/bin/docker-compose";
+
+  # Lists every flake input's source in the generation. Nix scans the file for
+  # store paths, so the store sweep below keeps them and the next run doesn't
+  # re-download them before it can evaluate
+  # (docs/nix-store-architecture-decisions.md, Decision 2).
+  # Ordered by narHash (the attrset keys), which is stable across evaluations.
+  xdg.dataFile."nix-macos-config/flake-inputs".source = pkgs.writeText "flake-inputs" (
+    lib.concatLines (lib.attrValues flakeInputPaths)
+  );
 
   home.sessionVariables = {
     EDITOR = "code --wait";
