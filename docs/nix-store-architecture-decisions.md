@@ -51,10 +51,11 @@ the generation references them and the final sweep (Decision 1) no longer delete
   changes on every evaluation and is only rewritten to the real store path inside a
   derivation. A first version that ordered by it produced a different home generation
   on every evaluation (5 of 5 different), so every no-op switch rebuilt the generation.
-- After the fix, a no-op `install.sh` took 34.5 s (2026-12-04): no source download, no
-  home generation rebuild. Most of the rest is fixed cost: the sweep (12–14 s even
-  when it frees under 20 MiB, so it's the root and store scan, not deletion),
-  `nix store optimise` (about 6 s), and the unpinned CLIs (about 1–3 s).
+- After the fix, a no-op `install.sh` took 31.6 s (2026-12-04): no source download, no
+  rebuild, no generation pruned. Most of the rest is fixed cost: the sweep (12.3 s to
+  free 15.7 MiB, so it's the root and store scan, not deletion), `nix store optimise`
+  (5.5 s), and the unpinned CLIs (about 1–3 s). The 35 paths the sweep still deletes
+  each run are those CLIs: the same `darwin-rebuild.drv` is rebuilt on every run.
 
 **Accepted cost.** Roughly 200–300 MiB stays in the store between runs.
 
