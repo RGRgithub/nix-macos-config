@@ -51,6 +51,26 @@
       direnvWhitelist = import ./variables/direnv-whitelist.nix {
         inherit (hostInfo) homedir flakedir;
       };
+      # Every flake input's source, transitive ones included, keyed by narHash.
+      # home-configuration.nix lists them so the store sweep keeps them
+      # (docs/nix-store-architecture-decisions.md, Decision 2).
+      # Not keyed or sorted by outPath: with Determinate Nix's lazy trees, an
+      # input's outPath is a placeholder that changes on every evaluation and is
+      # only rewritten to the real store path inside a derivation, so ordering by
+      # it would rebuild the home generation on every switch.
+      flakeInputPaths =
+        let
+          collect =
+            acc: inputs:
+            builtins.foldl' (
+              acc: input:
+              if acc ? ${input.narHash} then
+                acc
+              else
+                collect (acc // { ${input.narHash} = input.outPath; }) (input.inputs or { })
+            ) acc (builtins.attrValues inputs);
+        in
+        collect { } self.inputs;
     in
     {
       # System config (dr:switch)
@@ -95,6 +115,7 @@
             hostInfo
             gitInfo
             direnvWhitelist
+            flakeInputPaths
             nix-vscode-extensions
             ;
         };
