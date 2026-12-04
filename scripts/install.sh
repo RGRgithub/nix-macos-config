@@ -34,38 +34,68 @@ echo ""
 echo "[2/5] Checking Full Disk Access permissions..."
 
 # Check if determinate-nixd exists
+# Whether determinate-nixd has Full Disk Access: granted, missing, or unknown.
+# The grant lives in the system TCC.db, which macOS only lets a process read
+# when the app running it (the terminal) has Full Disk Access itself; otherwise
+# the read is denied and the answer is unknown. sudo doesn't help: TCC applies
+# to root too.
+fda_status() {
+    local tcc_db="/Library/Application Support/com.apple.TCC/TCC.db"
+    local auth
+    if auth=$(/usr/bin/sqlite3 -readonly "$tcc_db" \
+        "SELECT max(auth_value) FROM access WHERE service = 'kTCCServiceSystemPolicyAllFiles' AND client LIKE '%/determinate-nixd';" 2>/dev/null); then
+        # auth_value 2 = allowed; no row or any other value = not granted.
+        if [ "$auth" = "2" ]; then echo granted; else echo missing; fi
+    else
+        echo unknown
+    fi
+}
+
+# Set once the user has confirmed the grant at the prompt. Only trusted when
+# TCC.db is unreadable: a readable TCC.db that says "missing" still prompts,
+# so a revoked grant is caught whenever the terminal can see it.
+FDA_MARKER="$HOME/.local/state/nix-macos-config/fda-confirmed"
+
 if [ -f /usr/local/bin/determinate-nixd ] || [ -f /nix/var/nix/profiles/default/bin/determinate-nixd ]; then
     echo "Found determinate-nixd daemon."
-    echo ""
-    echo "⚠️  IMPORTANT: Full Disk Access Required"
-    echo ""
-    echo "The Determinate Nix installer requires Full Disk Access to function properly."
-    echo "Without it, you may encounter 'operation not permitted' errors."
-    echo ""
-    echo "To grant Full Disk Access:"
-    echo "  1. Open System Settings"
-    echo "  2. Go to Privacy & Security → Full Disk Access"
-    echo "  3. On a fresh machine 'determinate-nixd' will NOT be in the list yet —"
-    echo "     you have to add it manually:"
-    echo "       a. Click the '+' button at the bottom of the list"
-    echo "          (click the lock icon / authenticate first if prompted)."
-    echo "       b. In the file picker, press Cmd+Shift+G to open 'Go to folder'."
-    echo "       c. Paste this path and press Enter:"
-    echo "            /usr/local/bin/determinate-nixd"
-    echo "          (/usr/local/bin is hidden in Finder, which is why Cmd+Shift+G is needed.)"
-    echo "       d. Select 'determinate-nixd' and click Open — it will appear in the"
-    echo "          list with its toggle already ON."
-    echo "  4. If 'determinate-nixd' is already in the list, just toggle its switch ON."
-    echo ""
-    # Only block on the prompt when there's a human at the other end. With no TTY
-    # (CI, an agent-driven re-run) a bare `read` fails on EOF and `set -e` would
-    # abort the whole install. The prompt only means anything on a fresh machine
-    # anyway — on a re-run, Full Disk Access is already granted.
-    if [ -t 0 ]; then
-        read -p "Press Enter after granting Full Disk Access, or press Ctrl+C to exit..."
+    FDA_STATUS="$(fda_status)"
+    if [ "$FDA_STATUS" = "granted" ]; then
+        echo "Full Disk Access is already granted to determinate-nixd."
+    elif [ "$FDA_STATUS" = "unknown" ] && [ -f "$FDA_MARKER" ]; then
+        echo "Full Disk Access was confirmed on an earlier run (this terminal can't check it directly)."
+        echo "If this run fails with 'operation not permitted', re-check it in System Settings."
     else
-        echo "Non-interactive shell — assuming Full Disk Access is already granted."
-        echo "If this run fails with 'operation not permitted', grant it and re-run."
+        echo ""
+        echo "⚠️  IMPORTANT: Full Disk Access Required"
+        echo ""
+        echo "The Determinate Nix installer requires Full Disk Access to function properly."
+        echo "Without it, you may encounter 'operation not permitted' errors."
+        echo ""
+        echo "To grant Full Disk Access:"
+        echo "  1. Open System Settings"
+        echo "  2. Go to Privacy & Security → Full Disk Access"
+        echo "  3. On a fresh machine 'determinate-nixd' will NOT be in the list yet —"
+        echo "     you have to add it manually:"
+        echo "       a. Click the '+' button at the bottom of the list"
+        echo "          (click the lock icon / authenticate first if prompted)."
+        echo "       b. In the file picker, press Cmd+Shift+G to open 'Go to folder'."
+        echo "       c. Paste this path and press Enter:"
+        echo "            /usr/local/bin/determinate-nixd"
+        echo "          (/usr/local/bin is hidden in Finder, which is why Cmd+Shift+G is needed.)"
+        echo "       d. Select 'determinate-nixd' and click Open — it will appear in the"
+        echo "          list with its toggle already ON."
+        echo "  4. If 'determinate-nixd' is already in the list, just toggle its switch ON."
+        # Only block on the prompt when there's a human at the other end. With no TTY
+        # (CI, an agent-driven re-run) a bare `read` fails on EOF and `set -e` would
+        # abort the whole install.
+        if [ -t 0 ]; then
+            read -r -p "Press Enter after granting Full Disk Access, or press Ctrl+C to exit..."
+            mkdir -p "$(dirname "$FDA_MARKER")"
+            touch "$FDA_MARKER"
+        else
+            echo "Non-interactive shell — assuming Full Disk Access is already granted."
+            echo "If this run fails with 'operation not permitted', grant it and re-run."
+        fi
     fi
     echo ""
 else
