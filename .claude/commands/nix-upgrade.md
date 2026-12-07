@@ -137,9 +137,10 @@ e.g. "nixpkgs: nixos-25.11 → nixos-26.05")
 
 <If fixes were needed, a paragraph per fix: the failure, the cause,
 and why this fix rather than an alternative.>
-
-Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
 ```
+
+End the message with the session's standard `Co-Authored-By` trailer. Claude Code supplies it
+with the model that is actually running, so don't write a model name here.
 
 ## Step 7 — PR
 
